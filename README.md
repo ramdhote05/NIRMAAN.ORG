@@ -22,6 +22,8 @@ The main workflow is implemented in [`Notebooks/swiggy_restaurant_analysis_main.
 ```text
 .
 ├── README.md
+├── app.py                         # Streamlit dashboard entrypoint
+├── requirements.txt               # Dashboard dependencies
 ├── data/
 │   ├── cuisine_analysis.csv       # Exploded cuisine-level data
 │   ├── swiggy_clean.csv           # Cleaned restaurant-level data
@@ -32,6 +34,14 @@ The main workflow is implemented in [`Notebooks/swiggy_restaurant_analysis_main.
 ```
 
 The two CSV files directly under `data/` are cleaned/exported analysis artifacts. Running the script as currently written from `data/Raw/` creates new copies in `data/Raw/`, because output paths are relative to the process working directory.
+
+## Live Dashboard
+
+The deployed Streamlit dashboard is available at:
+
+https://swiggy-restaurant-analysis-z5y6srudyshzsz84yaua9h.streamlit.app/
+
+Use the sidebar to filter by city, cuisine, minimum rating, maximum average cost, and whether unrated restaurants are included. The dashboard includes overview charts, city comparisons, cuisine comparisons, and a searchable restaurant table.
 
 ## Requirements
 
@@ -102,7 +112,9 @@ For Streamlit Community Cloud:
 4. Set the main file path to `app.py`.
 5. Deploy the app.
 
-The dashboard reads `data/swiggy_clean.csv` when it is available and otherwise falls back to `data/Raw/swiggy.csv`. Keep the data files in those repository paths when deploying. The dashboard provides filters for city, cuisine, minimum rating, maximum cost, and unrated restaurants, with tabs for overview, cities, cuisines, and restaurant details.
+The dashboard reads `data/swiggy_clean.csv` when it is available and otherwise falls back to `data/Raw/swiggy.csv`. Keep the data files in those repository paths when deploying. Missing cuisine values are normalized to `Unknown`, so changing the cuisine filter does not fail on incomplete source rows.
+
+When code changes are pushed to the `main` branch, Streamlit Community Cloud automatically rebuilds and redeploys the app. If an old error remains visible, use the app's **Manage app** menu to reboot it after confirming that the latest GitHub commit is deployed.
 
 ## Analysis Workflow
 

@@ -44,7 +44,7 @@ def load_data():
     source = CLEAN_DATA if CLEAN_DATA.exists() else RAW_DATA
     restaurants = pd.read_csv(source)
     restaurants.columns = restaurants.columns.str.strip().str.lower().str.replace(" ", "_", regex=False)
-    for column in restaurants.select_dtypes(include="object").columns:
+    for column in restaurants.select_dtypes(include="str").columns:
         restaurants[column] = restaurants[column].astype(str).str.strip()
     restaurants["rating"] = pd.to_numeric(restaurants["rating"].replace(["--", "Too Few Ratings", "", "nan"], pd.NA), errors="coerce")
     restaurants["rating_count"] = pd.to_numeric(
@@ -57,7 +57,7 @@ def load_data():
     )
     restaurants["rating_category"] = restaurants["rating"].apply(get_rating_category)
     restaurants["price_category"] = restaurants["cost"].apply(get_price_category)
-    restaurants["cuisine"] = restaurants["cuisine"].replace("nan", "Unknown")
+    restaurants["cuisine"] = restaurants["cuisine"].fillna("Unknown").replace("nan", "Unknown")
     return restaurants.drop_duplicates(), source.name
 
 
@@ -109,24 +109,24 @@ with tab_overview:
     left, right = st.columns(2)
     with left:
         rating_counts = filtered["rating_category"].value_counts().rename_axis("category").reset_index(name="restaurants")
-        st.plotly_chart(px.bar(rating_counts, x="category", y="restaurants", color="category", title="Rating categories"), use_container_width=True)
+        st.plotly_chart(px.bar(rating_counts, x="category", y="restaurants", color="category", title="Rating categories"), width="stretch")
     with right:
         price_counts = filtered["price_category"].value_counts().rename_axis("category").reset_index(name="restaurants")
-        st.plotly_chart(px.pie(price_counts, names="category", values="restaurants", title="Price categories"), use_container_width=True)
-    st.plotly_chart(px.scatter(filtered.dropna(subset=["rating", "cost"]), x="cost", y="rating", hover_name="name", color="price_category", title="Rating versus average cost"), use_container_width=True)
+        st.plotly_chart(px.pie(price_counts, names="category", values="restaurants", title="Price categories"), width="stretch")
+    st.plotly_chart(px.scatter(filtered.dropna(subset=["rating", "cost"]), x="cost", y="rating", hover_name="name", color="price_category", title="Rating versus average cost"), width="stretch")
 
 with tab_cities:
     left, right = st.columns(2)
     with left:
-        st.plotly_chart(px.bar(city_counts.sort_values("restaurants"), x="restaurants", y="city", orientation="h", title="Top cities by restaurant count"), use_container_width=True)
+        st.plotly_chart(px.bar(city_counts.sort_values("restaurants"), x="restaurants", y="city", orientation="h", title="Top cities by restaurant count"), width="stretch")
     with right:
-        st.plotly_chart(px.scatter(city_counts, x="average_cost", y="average_rating", size="restaurants", hover_name="city", title="City rating versus cost"), use_container_width=True)
-    st.dataframe(city_counts, use_container_width=True, hide_index=True)
+        st.plotly_chart(px.scatter(city_counts, x="average_cost", y="average_rating", size="restaurants", hover_name="city", title="City rating versus cost"), width="stretch")
+    st.dataframe(city_counts, width="stretch", hide_index=True)
 
 with tab_cuisines:
-    st.plotly_chart(px.bar(cuisine_summary.sort_values("restaurants"), x="restaurants", y="cuisine", orientation="h", title="Top cuisines"), use_container_width=True)
-    st.plotly_chart(px.scatter(cuisine_summary, x="average_cost", y="average_rating", size="restaurants", hover_name="cuisine", title="Cuisine rating versus cost"), use_container_width=True)
-    st.dataframe(cuisine_summary, use_container_width=True, hide_index=True)
+    st.plotly_chart(px.bar(cuisine_summary.sort_values("restaurants"), x="restaurants", y="cuisine", orientation="h", title="Top cuisines"), width="stretch")
+    st.plotly_chart(px.scatter(cuisine_summary, x="average_cost", y="average_rating", size="restaurants", hover_name="cuisine", title="Cuisine rating versus cost"), width="stretch")
+    st.dataframe(cuisine_summary, width="stretch", hide_index=True)
 
 with tab_restaurants:
     search = st.text_input("Search restaurant names")
@@ -134,6 +134,6 @@ with tab_restaurants:
     if search:
         restaurant_view = restaurant_view[restaurant_view["name"].str.contains(search, case=False, na=False)]
     columns = ["name", "city", "rating", "rating_count", "cost", "cuisine", "rating_category", "price_category"]
-    st.dataframe(restaurant_view[columns].sort_values(["rating", "rating_count"], ascending=False, na_position="last"), use_container_width=True, hide_index=True)
+    st.dataframe(restaurant_view[columns].sort_values(["rating", "rating_count"], ascending=False, na_position="last"), width="stretch", hide_index=True)
 
 st.caption(f"Loaded {source_name}. Data is exploratory and reflects the source dataset's coverage and quality.")
